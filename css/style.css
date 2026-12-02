@@ -528,6 +528,12 @@ main {
  */
 
 .effect-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -555,7 +561,7 @@ main {
 
 .effect-level__slider {
   width: 440px;
-  margin: 7px auto;
+  margin: 0;
 }
 
 
