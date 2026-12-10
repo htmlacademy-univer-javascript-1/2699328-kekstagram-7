@@ -1,3 +1,5 @@
+import {sendData} from './api.js';
+import {showSuccessMessage, showErrorMessage} from './messages.js';
 import {resetScale} from './scale.js';
 import {resetEffects} from './effects.js';
 import {isEscapeKey} from './util.js';
@@ -11,6 +13,8 @@ const overlay = form.querySelector('.img-upload__overlay');
 const closeButton = form.querySelector('.img-upload__cancel');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
+const submitButton = form.querySelector('.img-upload__submit');
+const submitButtonText = submitButton.textContent;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -67,7 +71,7 @@ const closeForm = () => {
 };
 
 function onFormEscKeydown(evt) {
-  if (isEscapeKey(evt)) {
+  if (isEscapeKey(evt) && !submitButton.disabled) {
     evt.preventDefault();
     closeForm();
   }
@@ -94,8 +98,32 @@ closeButton.addEventListener('click', (evt) => {
 });
 hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
 descriptionInput.addEventListener('keydown', onTextFieldKeydown);
-form.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+const onFormSubmit = (evt) => {
+  evt.preventDefault();
+
+  if (submitButton.disabled || !pristine.validate()) {
+    return;
   }
-});
+
+  const formData = new FormData(form);
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Публикую...';
+  closeButton.disabled = true;
+
+  sendData(formData)
+    .then(() => {
+      closeForm();
+      showSuccessMessage();
+    })
+    .catch(() => {
+      showErrorMessage();
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+      submitButton.textContent = submitButtonText;
+      closeButton.disabled = false;
+    });
+};
+
+form.addEventListener('submit', onFormSubmit);
