@@ -15,6 +15,11 @@ const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
 const submitButton = form.querySelector('.img-upload__submit');
 const submitButtonText = submitButton.textContent;
+const previewImage = form.querySelector('.img-upload__preview img');
+const effectPreviews = form.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = previewImage.getAttribute('src');
+
+let previewUrl = null;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -54,6 +59,30 @@ pristine.addValidator(
   'Хештеги не должны повторяться, даже в разном регистре'
 );
 
+const resetPreview = () => {
+  if (!previewUrl) {
+    return;
+  }
+
+  previewImage.src = defaultPreviewSrc;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+
+  URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+};
+
+const showPreview = (file) => {
+  resetPreview();
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
+
 const closeForm = () => {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -61,6 +90,7 @@ const closeForm = () => {
   form.reset();
   resetScale();
   resetEffects();
+  resetPreview();
   fileInput.value = '';
   pristine.reset();
 
@@ -77,8 +107,16 @@ function onFormEscKeydown(evt) {
   }
 }
 
+const onPreviewError = () => {
+  if (previewUrl) {
+    closeForm();
+    showErrorMessage();
+  }
+};
+
 const onFileInputChange = () => {
   if (fileInput.files.length > 0) {
+    showPreview(fileInput.files[0]);
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     document.addEventListener('keydown', onFormEscKeydown);
@@ -92,6 +130,7 @@ const onTextFieldKeydown = (evt) => {
 };
 
 fileInput.addEventListener('change', onFileInputChange);
+previewImage.addEventListener('error', onPreviewError);
 closeButton.addEventListener('click', (evt) => {
   evt.preventDefault();
   closeForm();
