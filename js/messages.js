@@ -17,15 +17,9 @@ const showMessage = (type) => {
     .querySelector(`.${type}`)
     .cloneNode(true);
 
-  const wasModalOpen = document.body.classList.contains('modal-open');
-
   const closeMessage = () => {
     message.remove();
     document.removeEventListener('keydown', onMessageEscKeydown, true);
-
-    if (!wasModalOpen) {
-      document.body.classList.remove('modal-open');
-    }
   };
 
   function onMessageEscKeydown(evt) {
@@ -48,7 +42,6 @@ const showMessage = (type) => {
   message.addEventListener('click', onMessageClick);
 
   document.body.append(message);
-  document.body.classList.add('modal-open');
   document.addEventListener('keydown', onMessageEscKeydown, true);
 };
 
