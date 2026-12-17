@@ -40,7 +40,7 @@ const onEffectLevelUpdate = (values) => {
   const value = Number(values[0]);
 
   previewImage.style.filter = `${filter}(${value}${unit})`;
-  effectLevelInput.value = value;
+  effectLevelInput.value = values[0];
 };
 
 const changeEffect = (effect) => {
