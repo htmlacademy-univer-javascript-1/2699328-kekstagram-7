@@ -1,28 +1,28 @@
 import {isEscapeKey} from './util.js';
 
-const showLoadError = () => {
-  const errorElement = document.createElement('p');
+const successTemplate = document.querySelector('#success');
+const errorTemplate = document.querySelector('#error');
 
-  errorElement.classList.add('load-error');
-  errorElement.setAttribute('role', 'alert');
-  errorElement.textContent =
+const showLoadError = () => {
+  const errorMessage = document.createElement('p');
+
+  errorMessage.classList.add('load-error');
+  errorMessage.setAttribute('role', 'alert');
+  errorMessage.textContent =
     'Не удалось загрузить фотографии. Попробуйте обновить страницу.';
 
-  document.body.append(errorElement);
+  document.body.append(errorMessage);
 };
 
-const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
-  const message = template.content
-    .querySelector(`.${type}`)
-    .cloneNode(true);
+const showMessage = (template) => {
+  const message = template.content.firstElementChild.cloneNode(true);
 
   const closeMessage = () => {
     message.remove();
-    document.removeEventListener('keydown', onMessageEscKeydown, true);
+    document.removeEventListener('keydown', onDocumentKeydown, true);
   };
 
-  function onMessageEscKeydown(evt) {
+  function onDocumentKeydown(evt) {
     if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
@@ -31,26 +31,23 @@ const showMessage = (type) => {
   }
 
   const onMessageClick = (evt) => {
-    if (!evt.target.closest(`.${type}__inner`)) {
+    if (evt.target === message || evt.target.closest(`.${template.id}__button`)) {
       closeMessage();
     }
   };
 
-  message.querySelector(`.${type}__button`)
-    .addEventListener('click', closeMessage);
-
   message.addEventListener('click', onMessageClick);
 
   document.body.append(message);
-  document.addEventListener('keydown', onMessageEscKeydown, true);
+  document.addEventListener('keydown', onDocumentKeydown, true);
 };
 
 const showSuccessMessage = () => {
-  showMessage('success');
+  showMessage(successTemplate);
 };
 
 const showErrorMessage = () => {
-  showMessage('error');
+  showMessage(errorTemplate);
 };
 
 export {showLoadError, showSuccessMessage, showErrorMessage};
