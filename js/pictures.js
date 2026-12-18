@@ -1,4 +1,3 @@
-
 import {openBigPicture} from './big-picture.js';
 
 const picturesContainer = document.querySelector('.pictures');
@@ -18,10 +17,12 @@ const createPicture = (photo) => {
   likes.textContent = photo.likes;
   comments.textContent = photo.comments.length;
 
-  picture.addEventListener('click', (evt) => {
+  const onPictureClick = (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
-  });
+  };
+
+  picture.addEventListener('click', onPictureClick);
 
   return picture;
 };

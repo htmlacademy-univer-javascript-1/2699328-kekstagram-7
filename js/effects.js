@@ -1,3 +1,5 @@
+import {form, previewImage} from './upload-elements.js';
+
 const DEFAULT_EFFECT = 'none';
 
 const EFFECTS = {
@@ -9,24 +11,17 @@ const EFFECTS = {
   heat: {filter: 'brightness', min: 1, max: 3, step: 0.1, unit: ''}
 };
 
-const form = document.querySelector('.img-upload__form');
-const previewImage = form.querySelector('.img-upload__preview img');
 const effectsList = form.querySelector('.effects__list');
 const effectLevelContainer = form.querySelector('.img-upload__effect-level');
 const effectLevelInput = form.querySelector('.effect-level__value');
-const sliderElement = form.querySelector('.effect-level__slider');
-const originalEffect = form.querySelector('#effect-none');
+const slider = form.querySelector('.effect-level__slider');
 
 let currentEffect = DEFAULT_EFFECT;
 
-noUiSlider.create(sliderElement, {
-  range: {
-    min: 0,
-    max: 1
-  },
-  start: 1,
-  step: 0.1,
-  connect: 'lower'
+const getSliderOptions = ({min, max, step}) => ({
+  range: {min, max},
+  start: max,
+  step
 });
 
 const onEffectLevelUpdate = (values) => {
@@ -51,16 +46,7 @@ const changeEffect = (effect) => {
     currentEffect === DEFAULT_EFFECT
   );
 
-  const {min, max, step} = EFFECTS[currentEffect];
-
-  sliderElement.noUiSlider.updateOptions({
-    range: {
-      min,
-      max
-    },
-    step,
-    start: max
-  });
+  slider.noUiSlider.updateOptions(getSliderOptions(EFFECTS[currentEffect]));
 };
 
 const onEffectsChange = (evt) => {
@@ -69,14 +55,18 @@ const onEffectsChange = (evt) => {
   }
 };
 
-const resetEffects = () => {
-  originalEffect.checked = true;
-  changeEffect(DEFAULT_EFFECT);
+const initEffects = (options) => {
+  noUiSlider.create(slider, {
+    ...getSliderOptions(EFFECTS[DEFAULT_EFFECT]),
+    connect: 'lower'
+  });
+  slider.noUiSlider.on('update', onEffectLevelUpdate);
+  effectsList.addEventListener('change', onEffectsChange, options);
 };
 
-sliderElement.noUiSlider.on('update', onEffectLevelUpdate);
-effectsList.addEventListener('change', onEffectsChange);
+const resetEffects = () => {
+  changeEffect(DEFAULT_EFFECT);
+  slider.noUiSlider.destroy();
+};
 
-resetEffects();
-
-export {resetEffects};
+export {initEffects, resetEffects};

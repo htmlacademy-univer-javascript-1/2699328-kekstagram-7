@@ -3,24 +3,25 @@ const getRandomInteger = (min, max) =>
 
 const isEscapeKey = (evt) => evt.key === 'Escape';
 
-const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay) => {
   let timeoutId;
 
-  return (...args) => {
+  return (...parameters) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback(...args), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...parameters), timeoutDelay);
   };
 };
 
-const shuffleArray = (items) => {
-  const shuffled = items.slice();
+const getRandomItems = (items, limit) => {
+  const shuffledItems = items.slice();
+  const count = Math.min(limit, items.length);
 
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const randomIndex = getRandomInteger(0, i);
-    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+  for (let i = 0; i < count; i++) {
+    const randomIndex = getRandomInteger(i, shuffledItems.length - 1);
+    [shuffledItems[i], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[i]];
   }
 
-  return shuffled;
+  return shuffledItems.slice(0, count);
 };
 
-export {getRandomInteger, isEscapeKey, debounce, shuffleArray};
+export {isEscapeKey, debounce, getRandomItems};

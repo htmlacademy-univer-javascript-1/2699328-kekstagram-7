@@ -1,42 +1,49 @@
-import {debounce, shuffleArray} from './util.js';
+import {debounce, getRandomItems} from './util.js';
 import {renderPictures} from './pictures.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
+const RENDER_DELAY = 500;
 const ACTIVE_CLASS = 'img-filters__button--active';
 
-const imgFilters = document.querySelector('.img-filters');
-const imgFiltersForm = imgFilters.querySelector('.img-filters__form');
+const photoFilters = document.querySelector('.img-filters');
+const photoFiltersForm = photoFilters.querySelector('.img-filters__form');
+
+const createFilters = (photos) => {
+  const discussedPhotos = photos.slice().sort((firstPhoto, secondPhoto) =>
+    secondPhoto.comments.length - firstPhoto.comments.length);
+
+  return {
+    'filter-default': () => photos,
+    'filter-random': () => getRandomItems(photos, RANDOM_PHOTOS_COUNT),
+    'filter-discussed': () => discussedPhotos
+  };
+};
 
 const initFilters = (photos) => {
-  const availableFilters = {
-    'filter-default': () => photos,
-    'filter-random': () => shuffleArray(photos).slice(0, RANDOM_PHOTOS_COUNT),
-    'filter-discussed': () => photos.slice().sort((firstPhoto, secondPhoto) =>
-      secondPhoto.comments.length - firstPhoto.comments.length)
-  };
-
+  const availableFilters = createFilters(photos);
+  let selectedButton = photoFiltersForm.querySelector(`.${ACTIVE_CLASS}`);
   const updatePictures = debounce((filterId) => {
     renderPictures(availableFilters[filterId]());
-  });
+  }, RENDER_DELAY);
 
-  const onImgFiltersFormClick = (evt) => {
+  const onPhotoFiltersFormClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
 
     if (!button) {
       return;
     }
 
-    const selectedButton = imgFiltersForm.querySelector(`.${ACTIVE_CLASS}`);
-    if (selectedButton) {
+    if (selectedButton !== button) {
       selectedButton.classList.remove(ACTIVE_CLASS);
+      button.classList.add(ACTIVE_CLASS);
+      selectedButton = button;
     }
 
-    button.classList.add(ACTIVE_CLASS);
     updatePictures(button.id);
   };
 
-  imgFiltersForm.addEventListener('click', onImgFiltersFormClick);
-  imgFilters.classList.remove('img-filters--inactive');
+  photoFiltersForm.addEventListener('click', onPhotoFiltersFormClick);
+  photoFilters.classList.remove('img-filters--inactive');
 };
 
 export {initFilters};
