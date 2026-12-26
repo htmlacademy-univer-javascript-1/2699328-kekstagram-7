@@ -1,4 +1,4 @@
-import {debounce, getRandomItems} from './util.js';
+import {debounce} from './util.js';
 import {renderPictures} from './pictures.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
@@ -7,6 +7,18 @@ const ACTIVE_CLASS = 'img-filters__button--active';
 
 const photoFilters = document.querySelector('.img-filters');
 const photoFiltersForm = photoFilters.querySelector('.img-filters__form');
+
+const getRandomItems = (items, limit) => {
+  const shuffledItems = items.slice();
+  const count = Math.min(limit, items.length);
+
+  for (let i = 0; i < count; i++) {
+    const randomIndex = i + Math.floor(Math.random() * (shuffledItems.length - i));
+    [shuffledItems[i], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[i]];
+  }
+
+  return shuffledItems.slice(0, count);
+};
 
 const createFilters = (photos) => {
   const discussedPhotos = photos.slice().sort((firstPhoto, secondPhoto) =>
